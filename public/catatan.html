@@ -498,7 +498,7 @@ tailwind.config = { theme: { extend: {
             toast(e.message); 
         }
     }
-
+    $('welcome').textContent = nama;
     $('cari-next').addEventListener('click', () => lompat(idx + 1));
     $('cari-prev').addEventListener('click', () => lompat(idx - 1));
     $('search').addEventListener('keydown', (e) => {
