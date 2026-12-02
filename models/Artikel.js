@@ -6,4 +6,6 @@ const artikelSchema = new mongoose.Schema({
     Date: { type: Date, default: Date.now }
 });
 
+artikelSchema.index({ Date: -1 });
+
 module.exports = mongoose.model('Artikel', artikelSchema, 'express');

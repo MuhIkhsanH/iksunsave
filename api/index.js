@@ -11,6 +11,8 @@ app.use(express.urlencoded({ extended: true }));
 
 // Pastikan database terhubung sebelum route /api diproses
 app.use('/api', async (req, res, next) => {
+    const t0 = Date.now();
+    res.on('finish', () => console.log(`[TOTAL] ${req.method} ${req.originalUrl} ${res.statusCode} ${Date.now() - t0} ms`));
     try {
         await connectDB();
         next();

@@ -19,11 +19,10 @@ router.get('/', asyncHandler(async (req, res) => {
         const rx = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
         filter.$or = [{ Judul: rx }, { Isi: rx }];
     }
-
     const data = await Artikel.aggregate([
         { $match: filter },
-        { $project: { Judul: 1, Date: 1, size: { $bsonSize: '$$ROOT' } } },
-        { $sort: { Date: -1 } }
+        { $sort: { Date: -1 } },
+        { $project: { Judul: 1, Date: 1, size: { $bsonSize: '$$ROOT' } } }
     ]);
     res.json({ sukses: true, data });
 }));
