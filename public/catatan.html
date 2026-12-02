@@ -18,6 +18,7 @@ tailwind.config = { theme: { extend: {
   #editor-body { outline: none; }
   #editor-body:empty:before { content: attr(data-placeholder); color: #727785; }
   ::highlight(cari) { background: #fde047; color: #000; }
+  ::highlight(aktif) { background: #f97316; color: #000; }
   #editor-body h1 { font-size: 1.6em; font-weight: 700; margin: .5em 0; }
   #editor-body h2 { font-size: 1.3em; font-weight: 600; margin: .5em 0; }
   #editor-body ul { list-style: disc; padding-left: 1.5em; }
@@ -82,7 +83,14 @@ tailwind.config = { theme: { extend: {
         <span class="text-base font-bold leading-none">+</span> Catatan Baru
       </button>
       <input id="search" type="text" placeholder="Cari judul atau isi..."
-        class="w-full px-2.5 py-1.5 border border-surface-var rounded-lg text-xs bg-white placeholder:text-outline/70 focus:outline-none focus:border-primary">
+        class="w-full px-2.5 py-1.5 border border-surface-var rounded-lg text-xs bg-white 
+              <div id="cari-nav" class="items-center justify-between gap-1 text-xs text-outline" style="display:none">
+        <span id="cari-info">0 dari 0</span>
+        <span>
+          <button id="cari-prev" class="px-2 py-0.5 rounded border border-surface-var hover:bg-[#efedf1]">▲</button>
+          <button id="cari-next" class="px-2 py-0.5 rounded border border-surface-var hover:bg-[#efedf1]">▼</button>
+        </span>
+      </div>
     </div>
     <div class="px-3 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-outline font-mono">Daftar Catatan</div>
     <div id="note-list" class="flex-1 overflow-y-auto px-1.5 py-1 flex flex-col gap-1"></div>
@@ -367,10 +375,23 @@ tailwind.config = { theme: { extend: {
         notes = res.data;
         renderList();
     }
-    
+            let hasil = [], idx = 0;
+
+    function lompat(n) {
+        if (!hasil.length) return;
+        idx = (n + hasil.length) % hasil.length;
+        const a = new Highlight(hasil[idx]);
+        a.priority = 1;
+        CSS.highlights.set('aktif', a);
+        hasil[idx].startContainer.parentElement.scrollIntoView({ block: 'center' });
+        $('cari-info').textContent = `${idx + 1} dari ${hasil.length}`;
+        $('cari-nav').style.display = 'flex';
+    }
         function sorot() {
         if (!window.CSS || !CSS.highlights) return;
         CSS.highlights.delete('cari');
+        CSS.highlights.delete('aktif');
+        hasil = []; idx = 0; $('cari-nav').style.display = 'none';
         const q = $('search').value.trim().toLowerCase();
         if (!q) return;
         const ranges = [];
@@ -388,7 +409,8 @@ tailwind.config = { theme: { extend: {
         }
         if (ranges.length) {
             CSS.highlights.set('cari', new Highlight(...ranges));
-            ranges[0].startContainer.parentElement.scrollIntoView({ block: 'center' });
+            hasil = ranges;
+            lompat(0);
         }
     }
 
@@ -476,7 +498,11 @@ tailwind.config = { theme: { extend: {
         }
     }
 
-    $('welcome').textContent = nama;
+    $('cari-next').addEventListener('click', () => lompat(idx + 1));
+    $('cari-prev').addEventListener('click', () => lompat(idx - 1));
+    $('search').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); lompat(e.shiftKey ? idx - 1 : idx + 1); }
+    });
 
     $('logout-btn').addEventListener('click', async () => {
         const yakin = await konfirmasi({
@@ -495,6 +521,7 @@ tailwind.config = { theme: { extend: {
     $('search').addEventListener('input', () => {
         clearTimeout(searchTimer);
         searchTimer = setTimeout(() => {
+            sorot();
             loadNotes().catch((e) => toast(e.message));
         }, 300);
     });
@@ -555,7 +582,7 @@ tailwind.config = { theme: { extend: {
             await loadNotes();
             loadStats();
             if (notes.length) {
-                openNote(notes[0]._id); 
+                /* tidak otomatis membuka catatan terakhir */ 
             } else {
                 newNote();
             }
