@@ -336,7 +336,7 @@ tailwind.config = { theme: { extend: {
             
             const s = document.createElement('span');
             s.className = 'text-[10px] ' + (active ? 'text-primary/80' : 'text-outline');
-            s.textContent = `${fmtSize(n.size)} · ${fmtDate(n.Date)}`;
+            s.textContent = fmtDate(n.Date);
             
             box.append(t, s);
 
