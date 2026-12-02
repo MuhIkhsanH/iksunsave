@@ -17,6 +17,7 @@ tailwind.config = { theme: { extend: {
   body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
   #editor-body { outline: none; }
   #editor-body:empty:before { content: attr(data-placeholder); color: #727785; }
+  ::highlight(cari) { background: #fde047; color: #000; }
   #editor-body h1 { font-size: 1.6em; font-weight: 700; margin: .5em 0; }
   #editor-body h2 { font-size: 1.3em; font-weight: 600; margin: .5em 0; }
   #editor-body ul { list-style: disc; padding-left: 1.5em; }
@@ -366,6 +367,30 @@ tailwind.config = { theme: { extend: {
         notes = res.data;
         renderList();
     }
+    
+        function sorot() {
+        if (!window.CSS || !CSS.highlights) return;
+        CSS.highlights.delete('cari');
+        const q = $('search').value.trim().toLowerCase();
+        if (!q) return;
+        const ranges = [];
+        const w = document.createTreeWalker($('editor-body'), NodeFilter.SHOW_TEXT);
+        while (w.nextNode()) {
+            const t = w.currentNode, teks = t.data.toLowerCase();
+            let i = teks.indexOf(q);
+            while (i !== -1) {
+                const r = new Range();
+                r.setStart(t, i);
+                r.setEnd(t, i + q.length);
+                ranges.push(r);
+                i = teks.indexOf(q, i + q.length);
+            }
+        }
+        if (ranges.length) {
+            CSS.highlights.set('cari', new Highlight(...ranges));
+            ranges[0].startContainer.parentElement.scrollIntoView({ block: 'center' });
+        }
+    }
 
     async function openNote(id) {
         try {
@@ -373,6 +398,7 @@ tailwind.config = { theme: { extend: {
             currentId = data._id;
             $('title').value = data.Judul || '';
             $('editor-body').innerHTML = toHtml(data.Isi);
+            sorot();
             renderList();
             updateSize();
             
